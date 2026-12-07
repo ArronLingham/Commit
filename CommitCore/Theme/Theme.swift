@@ -3,32 +3,10 @@ import SwiftUI
 /// Commit’s interface palette and contribution graph colors.
 public enum Theme {
     public static let background = Color(hex: "#1E1E1E")!
-    public static let defaultHabitColorHex = "#FFFFFF"
-    public static let foreground = Color(hex: defaultHabitColorHex)!
+    public static let foregroundHex = "#FFFFFF"
+    public static let foreground = Color(hex: foregroundHex)!
     public static let accentHex = "#305CDE"
     public static let accent = Color(hex: accentHex)!
-
-    // The original default is present in saved habits from earlier releases.
-    static let legacyHabitColorHex = "#39D353"
-
-    public static func habitColorSelection(for hex: String) -> String {
-        hex == legacyHabitColorHex ? defaultHabitColorHex : hex
-    }
-
-    public static func habitColor(for hex: String) -> Color {
-        Color(hex: habitColorSelection(for: hex)) ?? foreground
-    }
-
-    public static let habitColorPresets: [String] = [
-        defaultHabitColorHex,
-        "#2F81F7", // blue
-        "#A371F7", // purple
-        "#F778BA", // pink
-        "#FB8500", // orange
-        "#E5534B", // red
-        "#3FB950", // emerald
-        "#8B949E", // graphite
-    ]
 
     public static let graphGreen = Color(hex: "#39D353")!
 

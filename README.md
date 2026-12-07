@@ -69,7 +69,7 @@ account requirements beyond having Xcode installed.
 - **Configurable layout** — choose a Today / All toggle or a collapsible list
   of all remaining habits. In edit mode, drag a habit across the list to reorder;
   rows snap into place as they move.
-- **Habit colours** and an on-brand app icon.
+- **Habit icons** use the app’s white foreground.
 
 ## Architecture
 
@@ -95,7 +95,8 @@ the main app, the menu bar, and the `AppIntent` without duplication.
 
 | Field | Purpose |
 |---|---|
-| `id`, `name`, `iconName`, `colorHex` | Identity and display. |
+| `id`, `name`, `iconName` | Identity and display. |
+| `colorHex` | Legacy icon color retained for store compatibility. |
 | `scheduleRaw`, `weekdays`, `targetPerWeek` | The schedule, encoded (see below). |
 | `sortOrder` | Manual ordering. |
 | `isArchived` / `isDeleted` | Archived and soft-deleted flags. Removed habits remain as sync tombstones but are excluded from active lists and contribution history. |
@@ -182,7 +183,7 @@ type:
 ### Theme
 
 `CommitCore/Theme/Theme.swift` defines the charcoal, white, and blue palette and
-graph shading. Individual habits can have their own colours.
+graph shading.
 
 ### Reminders
 
@@ -235,7 +236,7 @@ The whole app is one page (`CommitApp/HomeView.swift`) — no sidebar, no tabs:
    below).
 4. **Quick add** — an inline text field at the bottom adds a new daily habit
    immediately; full schedule editing happens later via the row's context
-   menu → Edit (`HabitEditView`, a sheet with name/icon/colour/schedule).
+   menu → Edit (`HabitEditView`, a sheet with name, icon, and schedule).
 
 `HabitRow`'s subtitle shows the streak (🔥 N) plus either "X/N this week",
 "X/N this month", or the schedule's short description.
@@ -309,7 +310,7 @@ xcodegen generate
   quick-add field; a checkmark icon in the **menu bar** lets you toggle
   habits without opening the window.
 - Add a habit via quick-add (defaults to daily), then right-click → Edit to
-  set a different schedule, icon, or colour.
+  set a different schedule or icon.
 - Toggle habits on **Today** and watch the contribution graph fill in.
 - Copy the built `Commit.app` into `/Applications` to use it daily — unlike
   iOS, a locally-signed **macOS** app does **not** expire after 7 days.

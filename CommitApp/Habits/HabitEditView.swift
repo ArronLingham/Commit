@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import CommitCore
 
-/// Add or edit a habit: name, icon, colour, and schedule.
+/// Add or edit a habit’s name, icon, and schedule.
 struct HabitEditView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -12,7 +12,6 @@ struct HabitEditView: View {
 
     @State private var name: String
     @State private var iconName: String
-    @State private var colorHex: String
     @State private var scheduleKind: ScheduleKind
     @State private var selectedWeekdays: Set<Int>
     @State private var timesPerWeek: Int
@@ -34,7 +33,6 @@ struct HabitEditView: View {
         self.habit = habit
         _name = State(initialValue: habit?.name ?? "")
         _iconName = State(initialValue: habit?.iconName ?? "checkmark.circle")
-        _colorHex = State(initialValue: Theme.habitColorSelection(for: habit?.colorHex ?? Theme.defaultHabitColorHex))
         let schedule = habit?.schedule ?? .daily
         _scheduleKind = State(initialValue: schedule.kind)
         if case .weekdays(let days) = schedule {
@@ -79,7 +77,6 @@ struct HabitEditView: View {
                 Section("Habit") {
                     TextField("Name", text: $name)
                     iconPicker
-                    colorPicker
                 }
 
                 Section("Schedule") {
@@ -156,23 +153,6 @@ struct HabitEditView: View {
         .padding(.vertical, 4)
     }
 
-    private var colorPicker: some View {
-        HStack(spacing: 10) {
-            ForEach(Theme.habitColorPresets, id: \.self) { hex in
-                Circle()
-                    .fill(Theme.habitColor(for: hex))
-                    .frame(width: 26, height: 26)
-                    .overlay(
-                        Circle().strokeBorder(Theme.accent, lineWidth: 2)
-                            .padding(-3)
-                            .opacity(colorHex == hex ? 1 : 0)
-                    )
-                    .onTapGesture { colorHex = hex }
-            }
-        }
-        .padding(.vertical, 4)
-    }
-
     private var weekdayPicker: some View {
         let symbols = Calendar.current.shortWeekdaySymbols // index 0 == Sunday
         return HStack(spacing: 6) {
@@ -242,7 +222,6 @@ struct HabitEditView: View {
         if let habit {
             habit.name = trimmed
             habit.iconName = iconName
-            habit.colorHex = colorHex
             habit.schedule = currentSchedule()
             habit.monthResetDay = monthResetDay
             HabitActions.saveEdits(to: habit, in: context)
@@ -250,7 +229,6 @@ struct HabitEditView: View {
             let new = HabitActions.addHabit(
                 name: trimmed,
                 iconName: iconName,
-                colorHex: colorHex,
                 schedule: currentSchedule(),
                 in: context
             )

@@ -111,7 +111,6 @@ private struct MenuBarHabitRow: View {
     let now: Date
     let toggle: () -> Void
 
-    private var habitColor: Color { Theme.habitColor(for: habit.colorHex) }
     private var done: Bool { habit.isCompleted(on: now) }
 
     var body: some View {
@@ -119,7 +118,7 @@ private struct MenuBarHabitRow: View {
             HStack(spacing: 8) {
                 HabitCompletionSymbol(done: done)
                 Image(systemName: habit.iconName)
-                    .foregroundStyle(habitColor)
+                    .foregroundStyle(Theme.foreground)
                     .frame(width: 18)
                 Text(habit.name.isEmpty ? "Untitled" : habit.name)
                     .foregroundStyle(.primary)

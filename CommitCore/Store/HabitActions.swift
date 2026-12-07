@@ -49,7 +49,7 @@ public enum HabitActions {
     public static func addHabit(
         name: String,
         iconName: String,
-        colorHex: String,
+        colorHex: String = Theme.foregroundHex,
         schedule: Schedule,
         in context: ModelContext
     ) -> Habit {

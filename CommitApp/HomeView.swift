@@ -627,7 +627,7 @@ struct HomeView: View {
             .help("Delete habit")
 
             Image(systemName: habit.iconName)
-                .foregroundStyle(Theme.habitColor(for: habit.colorHex))
+                .foregroundStyle(Theme.foreground)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(habit.name.isEmpty ? "Untitled" : habit.name)
@@ -764,7 +764,7 @@ struct HomeView: View {
             HStack(spacing: 12) {
                 Image(systemName: habit.iconName)
                     .font(.title3)
-                    .foregroundStyle(Theme.habitColor(for: habit.colorHex))
+                    .foregroundStyle(Theme.foreground)
                     .frame(width: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(habit.name.isEmpty ? "Untitled" : habit.name)
@@ -848,7 +848,6 @@ struct HomeView: View {
         _ = HabitActions.addHabit(
             name: trimmed,
             iconName: "checkmark.circle",
-            colorHex: Theme.defaultHabitColorHex,
             schedule: .daily,
             in: context
         )
@@ -874,7 +873,6 @@ struct HabitRow: View {
     let openDetail: () -> Void
     let toggle: () -> Void
 
-    private var habitColor: Color { Theme.habitColor(for: habit.colorHex) }
     private var isToday: Bool { Calendar.current.isDate(day, inSameDayAs: now) }
     private var done: Bool { habit.isCompleted(on: day) }
 
@@ -884,7 +882,7 @@ struct HabitRow: View {
                 HStack(spacing: 12) {
                     Image(systemName: habit.iconName)
                         .font(.title3)
-                        .foregroundStyle(habitColor)
+                        .foregroundStyle(Theme.foreground)
                         .frame(width: 30)
 
                     VStack(alignment: .leading, spacing: 2) {

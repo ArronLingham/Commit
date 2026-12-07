@@ -17,8 +17,6 @@ struct HabitDetailView: View {
     }
     @State private var span: Span = .month
 
-    private var habitColor: Color { Theme.habitColor(for: habit.colorHex) }
-
     private var contributions: Contributions {
         let range: ContributionGraphRange
         switch span {
@@ -60,7 +58,7 @@ struct HabitDetailView: View {
         HStack(spacing: 12) {
             Image(systemName: habit.iconName)
                 .font(.largeTitle)
-                .foregroundStyle(habitColor)
+                .foregroundStyle(Theme.foreground)
                 .frame(width: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(habit.name.isEmpty ? "Untitled" : habit.name)
