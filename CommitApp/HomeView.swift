@@ -200,7 +200,7 @@ struct HomeView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Theme.cellColor(day: day, scheme: colorScheme, accent: Theme.foreground))
+                        .fill(Theme.cellColor(day: day, scheme: colorScheme))
                         .frame(width: 36, height: 36)
                         .overlay {
                             if isSelected(day) {
@@ -256,7 +256,7 @@ struct HomeView: View {
 
     private func monthDayCell(_ day: DayContribution, size: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(day.isInRange ? Theme.cellColor(day: day, scheme: colorScheme, accent: Theme.foreground) : Color.clear)
+            .fill(day.isInRange ? Theme.cellColor(day: day, scheme: colorScheme) : Color.clear)
             .frame(width: size, height: size)
             .overlay {
                 if isSelected(day) {

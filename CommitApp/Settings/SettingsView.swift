@@ -29,9 +29,9 @@ struct SettingsView: View {
     @AppStorage(GraphColorScheme.storageKey, store: CommitConstants.sharedDefaults)
     private var colorScheme: GraphColorScheme = .githubGreen
     @AppStorage(InformativeThresholds.yellowKey, store: CommitConstants.sharedDefaults)
-    private var mediumStartsAt = InformativeThresholds.defaultYellow
+    private var yellowStartsAt = InformativeThresholds.defaultYellow
     @AppStorage(InformativeThresholds.redKey, store: CommitConstants.sharedDefaults)
-    private var highStartsAt = InformativeThresholds.defaultRed
+    private var redStartsAt = InformativeThresholds.defaultRed
 
     var body: some View {
         Form {
@@ -231,21 +231,21 @@ struct SettingsView: View {
         } footer: {
             Text(colorScheme == .githubGreen
                  ? "GitHub style shades each day by how much you completed."
-                 : "Cells get darker as more habits are missed. A white cell means everything was done. Choose the cutoffs for medium and high below.")
+                 : "Choose how many missed habits turn a day yellow or red. Days with none missed are green; days with no habits due stay neutral.")
         }
     }
 
     private var thresholdControls: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ThresholdRangeSlider(medium: $mediumStartsAt, high: $highStartsAt)
+            ThresholdRangeSlider(yellow: $yellowStartsAt, red: $redStartsAt)
                 .frame(height: 44)
             HStack(spacing: 6) {
-                thresholdLabel("Low", color: Theme.lowMissColor,
-                               range: "0–\(mediumStartsAt - 1)")
-                thresholdLabel("Medium", color: Theme.mediumMissColor,
-                               range: "\(mediumStartsAt)–\(highStartsAt - 1)")
-                thresholdLabel("High", color: Theme.highMissColor,
-                               range: "\(highStartsAt)+")
+                thresholdLabel("Green", color: InformativeThresholds.allDoneColor,
+                               range: "0–\(yellowStartsAt - 1)")
+                thresholdLabel("Yellow", color: InformativeThresholds.yellowColor,
+                               range: "\(yellowStartsAt)–\(redStartsAt - 1)")
+                thresholdLabel("Red", color: InformativeThresholds.redColor,
+                               range: "\(redStartsAt)+")
             }
             .font(.caption)
         }

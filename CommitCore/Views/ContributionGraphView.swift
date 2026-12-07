@@ -27,7 +27,7 @@ public struct ContributionGraphView: View {
         days: [DayContribution],
         cellSize: CGFloat = 11,
         spacing: CGFloat = 3,
-        accent: Color = Theme.foreground,
+        accent: Color = Theme.graphGreen,
         scheme: GraphColorScheme = .githubGreen,
         showMonthLabels: Bool = true,
         excludeCurrentMonthLabel: Bool = false,

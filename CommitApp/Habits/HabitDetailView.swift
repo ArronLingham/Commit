@@ -100,7 +100,7 @@ struct HabitDetailView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Theme.cellColor(day: day, scheme: colorScheme, accent: Theme.foreground, singleHabit: true))
+                        .fill(Theme.cellColor(day: day, scheme: colorScheme, singleHabit: true))
                         .frame(width: 34, height: 34)
                         .help(day.summary)
                 }

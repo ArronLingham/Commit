@@ -242,8 +242,8 @@ The whole app is one page (`CommitApp/HomeView.swift`) — no sidebar, no tabs:
 
 ## Settings
 
-The graph can use GitHub-style intensity or shade days by missed habits.
-In Settings, drag the two handles to set where the medium and high ranges begin.
+The graph can use GitHub-style green intensity or green, yellow, and red for
+missed habits. In Settings, drag the two handles to set where yellow and red begin.
 The defaults are 2 and 4 missed habits.
 
 - **Reminder** — enable and choose a time for the daily notification.
