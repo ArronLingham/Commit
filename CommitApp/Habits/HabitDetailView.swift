@@ -8,7 +8,6 @@ struct HabitDetailView: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    private var accent: Color { Theme.defaultAccent }
     @AppStorage(GraphColorScheme.storageKey, store: CommitConstants.sharedDefaults)
     private var colorScheme: GraphColorScheme = .githubGreen
 
@@ -18,7 +17,7 @@ struct HabitDetailView: View {
     }
     @State private var span: Span = .month
 
-    private var habitColor: Color { Color(hex: habit.colorHex) ?? accent }
+    private var habitColor: Color { Theme.habitColor(for: habit.colorHex) }
 
     private var contributions: Contributions {
         let range: ContributionGraphRange
@@ -46,6 +45,7 @@ struct HabitDetailView: View {
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
         }
+        .commitCanvas()
         .navigationTitle("Progress")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -100,7 +100,7 @@ struct HabitDetailView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Theme.cellColor(day: day, scheme: colorScheme, accent: accent, singleHabit: true))
+                        .fill(Theme.cellColor(day: day, scheme: colorScheme, accent: Theme.foreground, singleHabit: true))
                         .frame(width: 34, height: 34)
                         .help(day.summary)
                 }
@@ -113,7 +113,6 @@ struct HabitDetailView: View {
             days: contributions.days,
             cellSize: 26,
             spacing: 4,
-            accent: accent,
             scheme: colorScheme,
             showMonthLabels: false,
             singleHabit: true
@@ -129,7 +128,6 @@ struct HabitDetailView: View {
             days: contributions.days,
             cellSize: cell,
             spacing: spacing,
-            accent: accent,
             scheme: colorScheme,
             showMonthLabels: true,
             singleHabit: true
@@ -140,10 +138,10 @@ struct HabitDetailView: View {
 
     private var statsGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-            StatTile(value: "🔥 \(habit.currentStreak())", label: "Current streak", accent: habitColor)
-            StatTile(value: "\(habit.longestStreak())", label: "Longest streak", accent: habitColor)
-            StatTile(value: "\(Int((habit.completionRate() * 100).rounded()))%", label: "Completion rate", accent: habitColor)
-            StatTile(value: "\(habit.totalCompletions)", label: "Total completions", accent: habitColor)
+            StatTile(value: "🔥 \(habit.currentStreak())", label: "Current streak")
+            StatTile(value: "\(habit.longestStreak())", label: "Longest streak")
+            StatTile(value: "\(Int((habit.completionRate() * 100).rounded()))%", label: "Completion rate")
+            StatTile(value: "\(habit.totalCompletions)", label: "Total completions")
             periodTile
         }
     }
@@ -151,9 +149,9 @@ struct HabitDetailView: View {
     @ViewBuilder
     private var periodTile: some View {
         if case .timesPerWeek(let target) = habit.schedule {
-            StatTile(value: "\(habit.weeklyCompletionCount())/\(target)", label: "This week", accent: habitColor)
+            StatTile(value: "\(habit.weeklyCompletionCount())/\(target)", label: "This week")
         } else if case .timesPerMonth(let target) = habit.schedule {
-            StatTile(value: "\(habit.monthlyCompletionCount())/\(target)", label: "This month", accent: habitColor)
+            StatTile(value: "\(habit.monthlyCompletionCount())/\(target)", label: "This month")
         }
     }
 }
@@ -162,20 +160,18 @@ struct HabitDetailView: View {
 private struct StatTile: View {
     let value: String
     let label: String
-    let accent: Color
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value)
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(accent)
+                .foregroundStyle(Theme.foreground)
             Text(label)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Color.secondary.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .surface(cornerRadius: 10)
     }
 }

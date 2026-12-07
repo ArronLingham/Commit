@@ -14,7 +14,6 @@ struct MenuBarView: View {
     @Query(filter: #Predicate<Habit> { !$0.isArchived && !$0.isDeleted }, sort: \Habit.sortOrder)
     private var habits: [Habit]
 
-    private var accent: Color { Theme.defaultAccent }
     // Observed only so the popover re-renders when Tester Mode changes the simulated date.
     @AppStorage(AppClock.enabledKey, store: CommitConstants.sharedDefaults)
     private var testerEnabled = false
@@ -56,7 +55,6 @@ struct MenuBarView: View {
                 days: contributions.days,
                 cellSize: menuCell,
                 spacing: menuSpacing,
-                accent: accent,
                 scheme: colorScheme,
                 showMonthLabels: false
             )
@@ -81,7 +79,7 @@ struct MenuBarView: View {
             } else {
                 VStack(spacing: 6) {
                     ForEach(todaysHabits) { habit in
-                        MenuBarHabitRow(habit: habit, accent: accent, now: AppClock.now) {
+                        MenuBarHabitRow(habit: habit, now: AppClock.now) {
                             if HabitActions.toggleCompletion(for: habit, in: context) {
                                 SoundEffects.playCheck()
                             }
@@ -110,18 +108,16 @@ struct MenuBarView: View {
 
 private struct MenuBarHabitRow: View {
     let habit: Habit
-    let accent: Color
     let now: Date
     let toggle: () -> Void
 
-    private var habitColor: Color { Color(hex: habit.colorHex) ?? accent }
+    private var habitColor: Color { Theme.habitColor(for: habit.colorHex) }
     private var done: Bool { habit.isCompleted(on: now) }
 
     var body: some View {
         Button(action: toggle) {
             HStack(spacing: 8) {
-                Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(done ? habitColor : Color.secondary.opacity(0.6))
+                HabitCompletionSymbol(done: done)
                 Image(systemName: habit.iconName)
                     .foregroundStyle(habitColor)
                     .frame(width: 18)

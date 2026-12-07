@@ -1,14 +1,26 @@
 import SwiftUI
 
-/// Minimalist palette + the GitHub-style 5-step intensity scale.
+/// Commit’s interface palette and contribution graph colors.
 public enum Theme {
-    public static let defaultAccentHex = "#39D353"
+    public static let background = Color(hex: "#1E1E1E")!
+    public static let defaultHabitColorHex = "#FFFFFF"
+    public static let foreground = Color(hex: defaultHabitColorHex)!
+    public static let accentHex = "#305CDE"
+    public static let accent = Color(hex: accentHex)!
 
-    public static var defaultAccent: Color { Color(hex: defaultAccentHex) ?? .green }
+    // The original default is present in saved habits from earlier releases.
+    static let legacyHabitColorHex = "#39D353"
 
-    /// A few calm presets for the accent picker.
-    public static let presetAccents: [String] = [
-        "#39D353", // green (default, GitHub-like)
+    public static func habitColorSelection(for hex: String) -> String {
+        hex == legacyHabitColorHex ? defaultHabitColorHex : hex
+    }
+
+    public static func habitColor(for hex: String) -> Color {
+        Color(hex: habitColorSelection(for: hex)) ?? foreground
+    }
+
+    public static let habitColorPresets: [String] = [
+        defaultHabitColorHex,
         "#2F81F7", // blue
         "#A371F7", // purple
         "#F778BA", // pink
@@ -18,14 +30,12 @@ public enum Theme {
         "#8B949E", // graphite
     ]
 
-    /// Empty-cell colour for the contribution graph (subtle, theme-aware).
-    public static var emptyCell: Color {
-        #if os(macOS)
-        Color(nsColor: .quaternaryLabelColor)
-        #else
-        Color(uiColor: .quaternaryLabel)
-        #endif
-    }
+    /// Empty cells use a faint layer of white over the charcoal canvas.
+    private static let emptyCell = foreground.opacity(0.16)
+
+    public static let lowMissColor = foreground.opacity(0.75)
+    public static let mediumMissColor = foreground.opacity(0.52)
+    public static let highMissColor = foreground.opacity(0.29)
 
     /// Colour for a contribution cell at `level` (0…4) given the chosen `accent`.
     public static func cellColor(level: Int, accent: Color) -> Color {
@@ -42,12 +52,10 @@ public enum Theme {
 
     /// Colour for a day's cell under the chosen scheme.
     ///
-    /// - `.githubGreen`: intensity by how much of the day was completed, all in the accent hue.
-    /// - `.informative` (aggregate): read by how many scheduled habits were **missed** that day.
-    ///   The yellow and red cutoffs are configurable in Settings. Days
-    ///   with nothing scheduled, and future days, stay neutral.
-    /// - `.informative` with `singleHabit`: one habit can only be done or missed, so it's binary —
-    ///   done → green, missed → red — with today-not-yet-done left neutral.
+    /// - `.githubGreen`: brighter cells indicate more habits completed.
+    /// - `.informative`: cells get darker as a day crosses the configured missed-habit cutoffs.
+    ///   A single habit uses the two endpoints. Future days, days with nothing scheduled, and
+    ///   a single habit still due today use the neutral empty color.
     public static func cellColor(
         day: DayContribution,
         scheme: GraphColorScheme,
@@ -61,34 +69,32 @@ public enum Theme {
             return cellColor(level: day.level, accent: accent)
 
         case .informative:
-            // Nothing assessed that day (no habits due, or a future day) → neutral, never red.
+            // Days with no assessed habits stay neutral.
             guard day.scheduled > 0 else { return emptyCell.opacity(0.5) }
 
             if singleHabit {
-                // Don't flag an in-progress today red before it's had a chance to be done.
+                // A habit still due today has time to be completed.
                 if day.missed > 0 && Calendar.current.isDate(day.date, inSameDayAs: AppClock.now) {
                     return emptyCell.opacity(0.5)
                 }
-                return day.missed == 0 ? InformativeThresholds.allDoneColor : InformativeThresholds.redColor
+                return day.missed == 0 ? foreground : highMissColor
             }
 
             switch InformativeThresholds.current.category(forMissed: day.missed) {
             case .green:
-                return day.missed == 0 ? InformativeThresholds.allDoneColor : InformativeThresholds.greenColor
-            case .yellow: return InformativeThresholds.yellowColor
-            case .red: return InformativeThresholds.redColor
+                return day.missed == 0 ? foreground : lowMissColor
+            case .yellow: return mediumMissColor
+            case .red: return highMissColor
             }
         }
     }
-
-
 }
 
 /// How the contribution graph colours its cells. User-selectable in Settings.
 public enum GraphColorScheme: String, CaseIterable, Identifiable, Sendable {
-    /// All-green, intensity by how much of the day was completed (classic GitHub look).
+    /// Monochrome intensity by how much of the day was completed. Keep the original stored value.
     case githubGreen
-    /// Green → yellow → red by how many scheduled habits were missed that day.
+    /// Shades by how many scheduled habits were missed that day.
     case informative
 
     public var id: String { rawValue }
@@ -96,15 +102,15 @@ public enum GraphColorScheme: String, CaseIterable, Identifiable, Sendable {
     public var label: String {
         switch self {
         case .githubGreen: return "GitHub style"
-        case .informative: return "Green · yellow · red"
+        case .informative: return "Missed habits"
         }
     }
 
     public static let storageKey = "graphColorScheme"
 }
 
-/// Miss-count cutoffs for the aggregate green/yellow/red graph. Existing installs keep
-/// the former 0–1 green, 2–3 yellow, 4+ red behavior until the user changes them.
+/// Miss-count cutoffs for the aggregate graph. The names and keys come from the
+/// original green, yellow, and red scale, so saved thresholds retain their meaning.
 public struct InformativeThresholds: Sendable {
     public enum Category: Equatable, Sendable { case green, yellow, red }
 
@@ -134,11 +140,6 @@ public struct InformativeThresholds: Sendable {
         if missed >= yellowStartsAt { return .yellow }
         return .green
     }
-
-    public static var allDoneColor: Color { Color(hex: "#4CAF6E")! }
-    public static var greenColor: Color { Color(hex: "#8BC28A")! }
-    public static var yellowColor: Color { Color(hex: "#E0B152")! }
-    public static var redColor: Color { Color(hex: "#D06B62")! }
 }
 
 public extension Color {

@@ -10,9 +10,6 @@ struct HomeView: View {
     @Query(filter: #Predicate<Habit> { !$0.isArchived && !$0.isDeleted }, sort: \Habit.sortOrder)
     private var habits: [Habit]
 
-    private let accentHex = Theme.defaultAccentHex
-    private var accent: Color { Theme.defaultAccent }
-
     enum Span: String, CaseIterable, Identifiable {
         case week = "Week", month = "Month", year = "Year"
         var id: String { rawValue }
@@ -133,12 +130,14 @@ struct HomeView: View {
                 .frame(maxWidth: contentWidth)
                 .frame(maxWidth: .infinity)   // centre the content column
             }
+            .commitCanvas()
             .navigationTitle("Commit")
             .toolbar { spanToolbar }
             .navigationDestination(isPresented: detailHabitBinding) {
                 if let habit = detailHabit { HabitDetailView(habit: habit) }
             }
         }
+        .commitCanvas()
         .sheet(item: $editing) { HabitEditView(habit: $0) }
         .sheet(item: $pausingHabit) { PauseSheet(habit: $0) }
         .sheet(isPresented: $showingPauseAll) { PauseAllSheet() }
@@ -201,12 +200,12 @@ struct HomeView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Theme.cellColor(day: day, scheme: colorScheme, accent: accent))
+                        .fill(Theme.cellColor(day: day, scheme: colorScheme, accent: Theme.foreground))
                         .frame(width: 36, height: 36)
                         .overlay {
                             if isSelected(day) {
                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .strokeBorder(Color.primary, lineWidth: 2.5)
+                                    .strokeBorder(Theme.accent, lineWidth: 2.5)
                             }
                         }
                         .contentShape(Rectangle())
@@ -257,12 +256,12 @@ struct HomeView: View {
 
     private func monthDayCell(_ day: DayContribution, size: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(day.isInRange ? Theme.cellColor(day: day, scheme: colorScheme, accent: accent) : Color.clear)
+            .fill(day.isInRange ? Theme.cellColor(day: day, scheme: colorScheme, accent: Theme.foreground) : Color.clear)
             .frame(width: size, height: size)
             .overlay {
                 if isSelected(day) {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .strokeBorder(Color.primary, lineWidth: 2.5)
+                        .strokeBorder(Theme.accent, lineWidth: 2.5)
                 }
             }
             .contentShape(Rectangle())
@@ -285,7 +284,6 @@ struct HomeView: View {
             days: contributions.days,
             cellSize: cell,
             spacing: spacing,
-            accent: accent,
             scheme: colorScheme,
             showMonthLabels: true,
             onHoverDay: { hoveredDay = $0 },
@@ -374,9 +372,8 @@ struct HomeView: View {
             Button { goToToday() } label: {
                 Label("Today", systemImage: "calendar")
             }
-            .buttonStyle(.bordered)
+            .commitSecondaryButton()
             .controlSize(.small)
-            .tint(accent)
             .help("Back to today")
             .accessibilityLabel("Back to today")
             .accessibilityHint("Returns the graph and habit list to today")
@@ -454,7 +451,7 @@ struct HomeView: View {
             } label: {
                 Image(systemName: isEditing ? "checkmark.circle.fill" : "square.and.pencil")
                     .font(.title3)
-                    .foregroundStyle(isEditing ? accent : .secondary)
+                    .foregroundStyle(isEditing ? Theme.foreground : .secondary)
             }
             .buttonStyle(.plain)
             .help(isEditing ? "Done" : "Edit habits")
@@ -475,7 +472,7 @@ struct HomeView: View {
             } label: {
                 Image(systemName: "moon.zzz.fill")
                     .font(.title3)
-                    .foregroundStyle(accent)
+                    .foregroundStyle(Theme.foreground)
             }
             .buttonStyle(.plain)
             .help(Vacation.statusText() ?? "Resume all habits")
@@ -501,7 +498,7 @@ struct HomeView: View {
         if let status = Vacation.statusText() {
             HStack(spacing: 10) {
                 Image(systemName: "moon.zzz.fill")
-                    .foregroundStyle(accent)
+                    .foregroundStyle(Theme.foreground)
                 Text(status)
                     .font(.subheadline)
                 Spacer(minLength: 12)
@@ -509,7 +506,7 @@ struct HomeView: View {
                     withAnimation(.snappy) { HabitActions.resumeAll(in: context) }
                     ReminderScheduler.refresh()
                 }
-                .buttonStyle(.bordered)
+                .commitSecondaryButton()
                 .controlSize(.small)
             }
             .padding(10)
@@ -573,7 +570,7 @@ struct HomeView: View {
             Button("Resume") {
                 withAnimation(.snappy) { HabitActions.resume(habit, in: context) }
             }
-            .buttonStyle(.bordered)
+            .commitSecondaryButton()
             .controlSize(.small)
         }
         .padding(.vertical, 4)
@@ -624,13 +621,13 @@ struct HomeView: View {
                 withAnimation(.snappy) { HabitActions.softDelete(habit, in: context) }
             } label: {
                 Image(systemName: "minus.circle.fill")
-                    .foregroundStyle(.red)
+                    .foregroundStyle(Theme.foreground)
             }
             .buttonStyle(.plain)
             .help("Delete habit")
 
             Image(systemName: habit.iconName)
-                .foregroundStyle(Color(hex: habit.colorHex) ?? accent)
+                .foregroundStyle(Theme.habitColor(for: habit.colorHex))
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(habit.name.isEmpty ? "Untitled" : habit.name)
@@ -742,7 +739,6 @@ struct HomeView: View {
     private func checkableRow(_ habit: Habit) -> some View {
         HabitRow(
             habit: habit,
-            accent: accent,
             day: viewingDate,
             now: AppClock.now,
             locked: isViewingFuture,
@@ -768,7 +764,7 @@ struct HomeView: View {
             HStack(spacing: 12) {
                 Image(systemName: habit.iconName)
                     .font(.title3)
-                    .foregroundStyle(Color(hex: habit.colorHex) ?? accent)
+                    .foregroundStyle(Theme.habitColor(for: habit.colorHex))
                     .frame(width: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(habit.name.isEmpty ? "Untitled" : habit.name)
@@ -834,11 +830,12 @@ struct HomeView: View {
 
     private var quickAdd: some View {
         HStack(spacing: 8) {
-            Image(systemName: "plus.circle.fill").foregroundStyle(accent)
+            Image(systemName: "plus.circle.fill").foregroundStyle(Theme.foreground)
             TextField("Add a habit…", text: $newHabitName)
                 .textFieldStyle(.plain)
                 .onSubmit(addHabit)
             Button("Add", action: addHabit)
+                .buttonStyle(.borderedProminent)
                 .disabled(newHabitName.trimmingCharacters(in: .whitespaces).isEmpty)
         }
         .padding(10)
@@ -851,7 +848,7 @@ struct HomeView: View {
         _ = HabitActions.addHabit(
             name: trimmed,
             iconName: "checkmark.circle",
-            colorHex: accentHex,
+            colorHex: Theme.defaultHabitColorHex,
             schedule: .daily,
             in: context
         )
@@ -867,7 +864,6 @@ struct HomeView: View {
 /// the right checks it off for today (tap again to un-check).
 struct HabitRow: View {
     let habit: Habit
-    let accent: Color
     /// The day this row represents — drives the checkbox and the period counters.
     let day: Date
     /// The app's current date (from AppClock) — passed in so the row refreshes under Tester Mode,
@@ -878,7 +874,7 @@ struct HabitRow: View {
     let openDetail: () -> Void
     let toggle: () -> Void
 
-    private var habitColor: Color { Color(hex: habit.colorHex) ?? accent }
+    private var habitColor: Color { Theme.habitColor(for: habit.colorHex) }
     private var isToday: Bool { Calendar.current.isDate(day, inSameDayAs: now) }
     private var done: Bool { habit.isCompleted(on: day) }
 
@@ -907,9 +903,8 @@ struct HabitRow: View {
             .help("View progress")
 
             Button(action: toggle) {
-                Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                HabitCompletionSymbol(done: done)
                     .font(.title2)
-                    .foregroundStyle(done ? habitColor : Color.secondary.opacity(0.6))
                     .contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(.plain)

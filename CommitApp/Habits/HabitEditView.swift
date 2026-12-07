@@ -34,7 +34,7 @@ struct HabitEditView: View {
         self.habit = habit
         _name = State(initialValue: habit?.name ?? "")
         _iconName = State(initialValue: habit?.iconName ?? "checkmark.circle")
-        _colorHex = State(initialValue: habit?.colorHex ?? Theme.defaultAccentHex)
+        _colorHex = State(initialValue: Theme.habitColorSelection(for: habit?.colorHex ?? Theme.defaultHabitColorHex))
         let schedule = habit?.schedule ?? .daily
         _scheduleKind = State(initialValue: schedule.kind)
         if case .weekdays(let days) = schedule {
@@ -72,8 +72,6 @@ struct HabitEditView: View {
             _intervalDays = State(initialValue: 2)
         }
     }
-
-    private var selectedColor: Color { Color(hex: colorHex) ?? Theme.defaultAccent }
 
     var body: some View {
         NavigationStack {
@@ -117,6 +115,7 @@ struct HabitEditView: View {
                 }
             }
             .formStyle(.grouped)
+            .commitScrollBackground()
             .navigationTitle(habit == nil ? "New Habit" : "Edit Habit")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -124,14 +123,17 @@ struct HabitEditView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .commitSecondaryButton()
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
+                        .buttonStyle(.borderedProminent)
                         .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
             .frame(minWidth: 440, minHeight: 560)
         }
+        .commitCanvas()
     }
 
     private var iconPicker: some View {
@@ -140,12 +142,12 @@ struct HabitEditView: View {
                 Image(systemName: symbol)
                     .font(.title3)
                     .frame(width: 40, height: 40)
-                    .background(iconName == symbol ? selectedColor.opacity(0.2) : Color.clear)
-                    .foregroundStyle(iconName == symbol ? selectedColor : .primary)
+                    .background(iconName == symbol ? Theme.accent.opacity(0.22) : Color.clear)
+                    .foregroundStyle(Theme.foreground)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .strokeBorder(iconName == symbol ? selectedColor : Color.clear, lineWidth: 1.5)
+                            .strokeBorder(iconName == symbol ? Theme.accent : Color.clear, lineWidth: 1.5)
                     )
                     .contentShape(Rectangle())
                     .onTapGesture { iconName = symbol }
@@ -156,12 +158,14 @@ struct HabitEditView: View {
 
     private var colorPicker: some View {
         HStack(spacing: 10) {
-            ForEach(Theme.presetAccents, id: \.self) { hex in
+            ForEach(Theme.habitColorPresets, id: \.self) { hex in
                 Circle()
-                    .fill(Color(hex: hex) ?? .gray)
+                    .fill(Theme.habitColor(for: hex))
                     .frame(width: 26, height: 26)
                     .overlay(
-                        Circle().strokeBorder(.primary, lineWidth: colorHex == hex ? 2 : 0)
+                        Circle().strokeBorder(Theme.accent, lineWidth: 2)
+                            .padding(-3)
+                            .opacity(colorHex == hex ? 1 : 0)
                     )
                     .onTapGesture { colorHex = hex }
             }
@@ -178,8 +182,8 @@ struct HabitEditView: View {
                     .font(.caption)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
-                    .background(isOn ? selectedColor.opacity(0.25) : Color.secondary.opacity(0.12))
-                    .foregroundStyle(isOn ? selectedColor : .secondary)
+                    .background(isOn ? Theme.accent : Theme.foreground.opacity(0.08))
+                    .foregroundStyle(isOn ? Theme.foreground : .secondary)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .onTapGesture {
                         if isOn { selectedWeekdays.remove(weekday) }
@@ -196,8 +200,8 @@ struct HabitEditView: View {
                 Text("\(day)")
                     .font(.caption)
                     .frame(maxWidth: .infinity, minHeight: 30)
-                    .background(isOn ? selectedColor.opacity(0.25) : Color.secondary.opacity(0.12))
-                    .foregroundStyle(isOn ? selectedColor : .secondary)
+                    .background(isOn ? Theme.accent : Theme.foreground.opacity(0.08))
+                    .foregroundStyle(isOn ? Theme.foreground : .secondary)
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                     .contentShape(Rectangle())
                     .onTapGesture {

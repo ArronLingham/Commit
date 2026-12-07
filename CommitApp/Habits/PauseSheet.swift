@@ -26,19 +26,23 @@ struct PauseSheet: View {
                 }
             }
             .formStyle(.grouped)
+            .commitScrollBackground()
             .navigationTitle("Pause Habit")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .commitSecondaryButton()
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Pause") {
                         HabitActions.pause(habit, until: until, in: context)
                         dismiss()
                     }
+                    .buttonStyle(.borderedProminent)
                 }
             }
         }
+        .commitCanvas()
         .frame(minWidth: 360, minHeight: 240)
     }
 }

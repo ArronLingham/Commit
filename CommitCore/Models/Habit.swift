@@ -13,8 +13,8 @@ public final class Habit {
     public var name: String = ""
     /// SF Symbol name shown next to the habit.
     public var iconName: String = "checkmark.circle"
-    /// Per-habit accent, stored as a hex string (e.g. "#39D353").
-    public var colorHex: String = Theme.defaultAccentHex
+    /// Per-habit icon color. Keep the original schema default for existing stores.
+    public var colorHex: String = Theme.legacyHabitColorHex
 
     /// Schedule is encoded across three primitive fields so it stays CloudKit-friendly.
     /// Read/written via the `schedule` computed property below.
@@ -54,7 +54,7 @@ public final class Habit {
     public init(
         name: String = "",
         iconName: String = "checkmark.circle",
-        colorHex: String = Theme.defaultAccentHex,
+        colorHex: String = Theme.defaultHabitColorHex,
         schedule: Schedule = .daily,
         sortOrder: Int = 0
     ) {

@@ -27,7 +27,7 @@ public struct ContributionGraphView: View {
         days: [DayContribution],
         cellSize: CGFloat = 11,
         spacing: CGFloat = 3,
-        accent: Color = Theme.defaultAccent,
+        accent: Color = Theme.foreground,
         scheme: GraphColorScheme = .githubGreen,
         showMonthLabels: Bool = true,
         excludeCurrentMonthLabel: Bool = false,
@@ -80,7 +80,7 @@ public struct ContributionGraphView: View {
                                 .overlay {
                                     if isSelected(day) {
                                         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                                            .strokeBorder(Color.primary, lineWidth: max(1, cellSize * 0.14))
+                                            .strokeBorder(Theme.accent, lineWidth: max(1, cellSize * 0.14))
                                     }
                                 }
                                 .contentShape(Rectangle())

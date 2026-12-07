@@ -23,6 +23,7 @@ struct CommitApp: App {
     var body: some Scene {
         WindowGroup(id: "main") {
             RootView()
+                .commitAppearance()
                 .focusEffectForInput()
         }
         .modelContainer(container)
@@ -35,6 +36,8 @@ struct CommitApp: App {
                 .focusEffectForInput()
                 .modelContainer(container)
                 .frame(width: 320)
+                .commitCanvas()
+                .commitAppearance()
         }
         .menuBarExtraStyle(.window)
 
@@ -43,6 +46,8 @@ struct CommitApp: App {
                 .focusEffectForInput()
                 .modelContainer(container)
                 .frame(width: 420, height: 460)
+                .commitCanvas()
+                .commitAppearance()
         }
         #endif
     }

@@ -62,13 +62,16 @@ struct PhoneSetupView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .commitScrollBackground()
             .navigationTitle("iPhone Setup")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                        .buttonStyle(.borderedProminent)
                 }
             }
         }
+        .commitCanvas()
         .frame(minWidth: 460, minHeight: 560)
     }
 }

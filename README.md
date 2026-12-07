@@ -181,8 +181,8 @@ type:
 
 ### Theme
 
-`CommitCore/Theme/Theme.swift` defines the graph colours and the default app
-colour. Individual habits can have their own colours.
+`CommitCore/Theme/Theme.swift` defines the charcoal, white, and blue palette and
+graph shading. Individual habits can have their own colours.
 
 ### Reminders
 
@@ -242,9 +242,9 @@ The whole app is one page (`CommitApp/HomeView.swift`) — no sidebar, no tabs:
 
 ## Settings
 
-The graph can use GitHub-style intensity or green/yellow/red by missed habits.
-In Settings, choose the missed-habit count where yellow and red begin. The
-existing defaults remain 2 and 4 missed habits. Drag the two handles to change them.
+The graph can use GitHub-style intensity or shade days by missed habits.
+In Settings, drag the two handles to set where the medium and high ranges begin.
+The defaults are 2 and 4 missed habits.
 
 - **Reminder** — enable and choose a time for the daily notification.
 - **Other habits** — choose a Today / All toggle or a collapsible list of all remaining habits.

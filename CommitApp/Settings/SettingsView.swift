@@ -29,9 +29,9 @@ struct SettingsView: View {
     @AppStorage(GraphColorScheme.storageKey, store: CommitConstants.sharedDefaults)
     private var colorScheme: GraphColorScheme = .githubGreen
     @AppStorage(InformativeThresholds.yellowKey, store: CommitConstants.sharedDefaults)
-    private var yellowStartsAt = InformativeThresholds.defaultYellow
+    private var mediumStartsAt = InformativeThresholds.defaultYellow
     @AppStorage(InformativeThresholds.redKey, store: CommitConstants.sharedDefaults)
-    private var redStartsAt = InformativeThresholds.defaultRed
+    private var highStartsAt = InformativeThresholds.defaultRed
 
     var body: some View {
         Form {
@@ -43,6 +43,7 @@ struct SettingsView: View {
             if testerModeEnabled { testerSection }
         }
         .formStyle(.grouped)
+        .commitScrollBackground()
         .navigationTitle("Settings")
         .sheet(isPresented: $showingPhoneSetup) {
             PhoneSetupView(folderName: phoneSync.folderName)
@@ -97,6 +98,7 @@ struct SettingsView: View {
                     ReminderScheduler.sendTest()
                     refreshNotifStatus()
                 }
+                .commitSecondaryButton()
                 if notifStatus == .denied {
                     VStack(alignment: .leading, spacing: 4) {
                         Label("Notifications are turned off for Commit in System Settings.",
@@ -104,6 +106,7 @@ struct SettingsView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Button("Open System Settings") { openNotificationSettings() }
+                            .commitSecondaryButton()
                     }
                 }
             }
@@ -153,6 +156,7 @@ struct SettingsView: View {
             if phoneSyncEnabled {
                 HStack {
                     Button("Choose iCloud Drive folder…") { phoneSync.chooseFolder() }
+                        .commitSecondaryButton()
                     Spacer()
                     if let name = phoneSync.folderName {
                         Label(name, systemImage: "folder")
@@ -161,6 +165,7 @@ struct SettingsView: View {
                     }
                 }
                 Button("Show iPhone setup…") { showingPhoneSetup = true }
+                    .commitSecondaryButton()
             }
         } header: {
             Text("iPhone Sync")
@@ -181,10 +186,13 @@ struct SettingsView: View {
                     }
                 HStack {
                     Button("−1 day") { shiftTesterDate(by: -1) }
+                        .commitSecondaryButton()
                     Spacer()
                     Button("Today") { setTesterDate(Date()) }
+                        .commitSecondaryButton()
                     Spacer()
                     Button("+1 day") { shiftTesterDate(by: 1) }
+                        .commitSecondaryButton()
                 }
                 LabeledContent("App thinks it's",
                                value: testerDate.formatted(date: .complete, time: .omitted))
@@ -223,21 +231,21 @@ struct SettingsView: View {
         } footer: {
             Text(colorScheme == .githubGreen
                  ? "GitHub style shades each day by how much you completed."
-                 : "Choose how many missed habits turn a day yellow or red. Days with none missed are green; days with no habits due stay neutral.")
+                 : "Cells get darker as more habits are missed. A white cell means everything was done. Choose the cutoffs for medium and high below.")
         }
     }
 
     private var thresholdControls: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ThresholdRangeSlider(yellow: $yellowStartsAt, red: $redStartsAt)
+            ThresholdRangeSlider(medium: $mediumStartsAt, high: $highStartsAt)
                 .frame(height: 44)
             HStack(spacing: 6) {
-                thresholdLabel("Green", color: InformativeThresholds.allDoneColor,
-                               range: "0–\(yellowStartsAt - 1)")
-                thresholdLabel("Yellow", color: InformativeThresholds.yellowColor,
-                               range: "\(yellowStartsAt)–\(redStartsAt - 1)")
-                thresholdLabel("Red", color: InformativeThresholds.redColor,
-                               range: "\(redStartsAt)+")
+                thresholdLabel("Low", color: Theme.lowMissColor,
+                               range: "0–\(mediumStartsAt - 1)")
+                thresholdLabel("Medium", color: Theme.mediumMissColor,
+                               range: "\(mediumStartsAt)–\(highStartsAt - 1)")
+                thresholdLabel("High", color: Theme.highMissColor,
+                               range: "\(highStartsAt)+")
             }
             .font(.caption)
         }

@@ -46,10 +46,12 @@ struct PauseAllSheet: View {
                 }
             }
             .formStyle(.grouped)
+            .commitScrollBackground()
             .navigationTitle("Pause All Habits")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .commitSecondaryButton()
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Pause All") {
@@ -58,9 +60,11 @@ struct PauseAllSheet: View {
                         ReminderScheduler.refresh()
                         dismiss()
                     }
+                    .buttonStyle(.borderedProminent)
                 }
             }
         }
+        .commitCanvas()
         .frame(minWidth: 380, minHeight: 260)
     }
 }
