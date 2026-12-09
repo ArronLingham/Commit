@@ -5,6 +5,7 @@ import CommitCore
 /// total stats. Opened by tapping a habit's name on the home page.
 struct HabitDetailView: View {
     let habit: Habit
+    let viewedDay: Date
 
     @Environment(\.dismiss) private var dismiss
 
@@ -56,9 +57,8 @@ struct HabitDetailView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            Image(systemName: habit.iconName)
+            HabitIcon(systemName: habit.iconName, isCompleted: habit.isCompleted(on: viewedDay))
                 .font(.largeTitle)
-                .foregroundStyle(Theme.foreground)
                 .frame(width: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(habit.name.isEmpty ? "Untitled" : habit.name)

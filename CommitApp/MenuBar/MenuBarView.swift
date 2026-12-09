@@ -117,8 +117,7 @@ private struct MenuBarHabitRow: View {
         Button(action: toggle) {
             HStack(spacing: 8) {
                 HabitCompletionSymbol(done: done)
-                Image(systemName: habit.iconName)
-                    .foregroundStyle(Theme.foreground)
+                HabitIcon(systemName: habit.iconName, isCompleted: done)
                     .frame(width: 18)
                 Text(habit.name.isEmpty ? "Untitled" : habit.name)
                     .foregroundStyle(.primary)

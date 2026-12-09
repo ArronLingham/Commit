@@ -134,7 +134,7 @@ struct HomeView: View {
             .navigationTitle("Commit")
             .toolbar { spanToolbar }
             .navigationDestination(isPresented: detailHabitBinding) {
-                if let habit = detailHabit { HabitDetailView(habit: habit) }
+                if let habit = detailHabit { HabitDetailView(habit: habit, viewedDay: viewingDate) }
             }
         }
         .commitCanvas()
@@ -552,7 +552,7 @@ struct HomeView: View {
                 HStack(spacing: 12) {
                     Image(systemName: habit.iconName)
                         .font(.title3)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(habit.isCompleted(on: viewingDate) ? Theme.accent : .secondary)
                         .frame(width: 30)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(habit.name.isEmpty ? "Untitled" : habit.name)
@@ -626,8 +626,7 @@ struct HomeView: View {
             .buttonStyle(.plain)
             .help("Delete habit")
 
-            Image(systemName: habit.iconName)
-                .foregroundStyle(Theme.foreground)
+            HabitIcon(systemName: habit.iconName, isCompleted: habit.isCompleted(on: viewingDate))
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(habit.name.isEmpty ? "Untitled" : habit.name)
@@ -762,9 +761,8 @@ struct HomeView: View {
             detailHabit = habit
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: habit.iconName)
+                HabitIcon(systemName: habit.iconName, isCompleted: habit.isCompleted(on: viewingDate))
                     .font(.title3)
-                    .foregroundStyle(Theme.foreground)
                     .frame(width: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(habit.name.isEmpty ? "Untitled" : habit.name)
@@ -880,9 +878,8 @@ struct HabitRow: View {
         HStack(spacing: 12) {
             Button(action: openDetail) {
                 HStack(spacing: 12) {
-                    Image(systemName: habit.iconName)
+                    HabitIcon(systemName: habit.iconName, isCompleted: done)
                         .font(.title3)
-                        .foregroundStyle(Theme.foreground)
                         .frame(width: 30)
 
                     VStack(alignment: .leading, spacing: 2) {

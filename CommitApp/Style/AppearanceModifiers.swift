@@ -27,6 +27,16 @@ extension View {
     }
 }
 
+struct HabitIcon: View {
+    let systemName: String
+    let isCompleted: Bool
+
+    var body: some View {
+        Image(systemName: systemName)
+            .foregroundStyle(isCompleted ? Theme.accent : Theme.foreground)
+    }
+}
+
 struct HabitCompletionSymbol: View {
     let done: Bool
 
